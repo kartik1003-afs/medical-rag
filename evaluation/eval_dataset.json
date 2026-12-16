@@ -1,0 +1,77 @@
+[
+  {
+    "id": "eval_01",
+    "query": "Treatments for Alzheimer's Disease",
+    "ground_truth": "Alzheimer's disease treatments include cholinesterase inhibitors (donepezil, rivastigmine, galantamine), NMDA receptor antagonists (memantine), and disease-modifying anti-amyloid monoclonal antibodies (lecanemab, aducanumab, donanemab). Common symptoms include progressive memory loss, cognitive decline, and spatial disorientation."
+  },
+  {
+    "id": "eval_02",
+    "query": "Management of Type 2 Diabetes",
+    "ground_truth": "Management of Type 2 Diabetes involves lifestyle modifications (diet and exercise), first-line metformin, SGLT2 inhibitors (empagliflozin, dapagliflozin), GLP-1 receptor agonists (semaglutide, liraglutide), and insulin therapy when glycemic targets are not met."
+  },
+  {
+    "id": "eval_03",
+    "query": "First-line therapies for Essential Hypertension",
+    "ground_truth": "First-line antihypertensive agents include thiazide diuretics (chlorthalidone, hydrochlorothiazide), ACE inhibitors (lisinopril), ARBs (losartan), and calcium channel blockers (amlodipine)."
+  },
+  {
+    "id": "eval_04",
+    "query": "Immunotherapy in Non-Small Cell Lung Cancer",
+    "ground_truth": "Immune checkpoint inhibitors targeting PD-1 (pembrolizumab, nivolumab) or PD-L1 (atezolizumab) significantly improve overall survival in advanced or metastatic non-small cell lung cancer."
+  },
+  {
+    "id": "eval_05",
+    "query": "Treatment options for Major Depressive Disorder",
+    "ground_truth": "Pharmacotherapy for MDD includes SSRIs (sertraline, escitalopram), SNRIs (venlafaxine, duloxetine), atypical antidepressants (bupropion, mirtazapine), psychotherapy (CBT), and electroconvulsive therapy or transcranial magnetic stimulation for treatment-resistant cases."
+  },
+  {
+    "id": "eval_06",
+    "query": "Therapeutic strategies for Rheumatoid Arthritis",
+    "ground_truth": "Rheumatoid arthritis management emphasizes early treatment with conventional synthetic DMARDs (methotrexate), followed by biologic DMARDs (TNF inhibitors like adalimumab) or targeted synthetic DMARDs (JAK inhibitors)."
+  },
+  {
+    "id": "eval_07",
+    "query": "Diagnosis and management of Parkinson's Disease",
+    "ground_truth": "Parkinson's disease is diagnosed clinically by bradykinesia, resting tremor, and rigidity. Management includes levodopa/carbidopa, dopamine agonists (pramipexole, ropinirole), MAO-B inhibitors, and deep brain stimulation."
+  },
+  {
+    "id": "eval_08",
+    "query": "Treatment of Acute Ischemic Stroke",
+    "ground_truth": "Acute ischemic stroke management requires urgent intravenous thrombolysis with tissue plasminogen activator (tPA/alteplase or tenecteplase) within 4.5 hours of symptom onset, or endovascular thrombectomy within 6-24 hours for large vessel occlusions."
+  },
+  {
+    "id": "eval_09",
+    "query": "Management of Acute Exacerbation of COPD",
+    "ground_truth": "Management of acute COPD exacerbation includes short-acting bronchodilators (albuterol/ipratropium), systemic corticosteroids (prednisone), supplemental oxygen, and antibiotics when clinical signs of bacterial infection are present."
+  },
+  {
+    "id": "eval_10",
+    "query": "Therapy for Heart Failure with Reduced Ejection Fraction",
+    "ground_truth": "Guideline-directed medical therapy for HFrEF includes quad-therapy: ARNI (sacubitril/valsartan) or ACEi/ARB, beta-blockers (carvedilol, metoprolol succinate), mineralocorticoid receptor antagonists (spironolactone), and SGLT2 inhibitors."
+  },
+  {
+    "id": "eval_11",
+    "query": "Novel anticoagulants in Atrial Fibrillation",
+    "ground_truth": "Direct oral anticoagulants (DOACs) such as apixaban, rivaroxaban, dabigatran, and edoxaban are preferred over warfarin for stroke prevention in non-valvular atrial fibrillation due to lower bleeding risk and no requirement for routine INR monitoring."
+  },
+  {
+    "id": "eval_12",
+    "query": "Management of Chronic Kidney Disease",
+    "ground_truth": "Management of CKD includes blood pressure control using ACE inhibitors or ARBs, glycemic control, SGLT2 inhibitors to slow disease progression, lipid management, and treatment of complications such as anemia and mineral bone disorder."
+  },
+  {
+    "id": "eval_13",
+    "query": "Biological therapies for Severe Asthma",
+    "ground_truth": "Biologic agents for severe refractory asthma target specific inflammatory phenotypes, including anti-IgE (omalizumab), anti-IL5/IL5R (mepolizumab, benralizumab), anti-IL4R (dupilumab), and anti-TSLP (tezepelumab)."
+  },
+  {
+    "id": "eval_14",
+    "query": "Treatment of Clostridioides difficile infection",
+    "ground_truth": "First-line oral treatment for initial episodes of C. difficile infection includes fidaxomicin or oral vancomycin. Fecal microbiota transplantation is recommended for recurrent refractory cases."
+  },
+  {
+    "id": "eval_15",
+    "query": "Systemic treatment for Metastatic Melanoma",
+    "ground_truth": "Treatment options for metastatic melanoma include dual checkpoint blockade (ipilimumab plus nivolumab), single-agent PD-1 inhibitors, and targeted therapy with BRAF/MEK inhibitors (dabrafenib plus trametinib) for BRAF V600-mutated tumors."
+  }
+]
