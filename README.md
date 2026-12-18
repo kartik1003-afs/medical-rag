@@ -1,63 +1,83 @@
 # Agentic AI Medical Research Assistant 🧬
 
-A multi-agent AI system that helps users explore biomedical research papers and generates evidence-based summaries using open-source tools, Hugging Face API, Google Gemini, and the PubMed/PMC databases.
+A full-stack, multi-agent biomedical research assistant that searches PubMed/PMC, ranks clinical evidence, indexes papers in an ephemeral per-job FAISS vector store, synthesizes structured clinical findings with Google Gemini, verifies claims against source literature, and evaluates output quality locally.
 
-## 🏗️ System Architecture & Multi-Agent System
-- **Planner Agent**: Analyzes the query and structures the task plan.
-- **PubMed & PMC Fetcher**: Searches and fetches biomedical abstracts, and automatically downloads open-access **full-text articles** from PubMed Central (PMC) when available.
-- **RAG & Embeddings**: Creates a local FAISS index using semantic embeddings for vector similarity search.
-- **Retriever Agent**: Similarity search for top-k relevant paragraphs against the vector DB.
-- **Analysis Agent**: Connects to Google GenAI (`gemini-2.5-flash`) to extract key findings, treatment details, and **disease symptoms**.
-- **Report Agent**: Compiles the summarized research with cited sources.
-- **Medical Safety Verifier Agent**: Safety guardrail that cross-references report claims against source texts to flag any medical hallucinations, appending a **Medical Verification Warning/Safety Seal**.
-- **Evaluation Module**: Evaluates the RAG pipeline using local embedding-based cosine similarity and lexical (Jaccard similarity) overlap metrics.
-- **Diagnostic Analytics**: Integrated diagnostic metrics directly in the history view tracking system performance and job stats.
+## 🏗️ Architecture
 
-## 🛠️ Tech Stack
-- **Dependency Management**: `uv`
-- **Orchestration**: `langgraph`
-- **Retrieval Engine**: `faiss-cpu`, `langchain-huggingface`
-- **Frontend**: Streamlit
-- **Containerization**: Docker
+### Backend ([backend/server.py](backend/server.py), [backend/auth.py](backend/auth.py), [backend/database.py](backend/database.py))
+- **FastAPI REST API** with `/health`, rate-limited research job submission (`10/minute` via `slowapi`), and background task execution.
+- **Multi-Tenant Authentication**: `pbkdf2_sha256` password hashing + `HS256` JWT Bearer authentication (with optional `X-API-Key` dev fallback when no Bearer token is provided).
+- **SQLite Persistence (WAL Mode)**: Stores users, task progress, reports, retrieved papers, personal research notes, evaluation metrics, token usage, and estimated cost—strictly scoped by `user_id`.
 
-## 🚀 How to Run Locally with `uv`
+### Multi-Agent LangGraph Pipeline ([main.py](main.py))
+1. **Planner Agent** ([agents/planner_agent.py](agents/planner_agent.py)): Breaks the user's medical query into 3–4 actionable research subtasks.
+2. **PubMed & PMC Fetcher** ([agents/pubmed_agent.py](agents/pubmed_agent.py)): Queries NCBI E-utilities (`esearch` / `efetch`) for up to 10 papers, preserves inline XML formatting and `MedlineDate` years, and fetches bounded open-access PMC full-text excerpts when available.
+3. **Evidence Classifier Agent** ([agents/evidence_agent.py](agents/evidence_agent.py)): Classifies each paper into `Randomized Clinical Trial`, `Meta Analysis`, `Cohort Study`, `Case Study`, `Review`, or `Other`.
+4. **RAG Retriever** ([retrieval/](retrieval/)):
+   - **Embeddings** ([retrieval/embedding_model.py](retrieval/embedding_model.py)): Uses process-cached local `BAAI/bge-small-en-v1.5` (`HuggingFaceEmbeddings`, 384-dim normalized vectors) with `ResilientEmbeddings` automatic fallback if a remote Hugging Face Inference endpoint fails.
+   - **Ephemeral FAISS Store** ([retrieval/faiss_store.py](retrieval/faiss_store.py), [retrieval/retriever.py](retrieval/retriever.py)): Deduplicates by `pmid`, indexes per-job documents in memory, retrieves `top_k=3` papers, and filters by normalized similarity (`1.0 / (1.0 + L2_distance) >= 0.35`).
+5. **Analysis Agent** ([agents/analysis_agent.py](agents/analysis_agent.py)): Distills **Core Findings**, **Common Symptoms**, and **Treatment Details** (methods, efficacy, side effects).
+6. **Report Agent** ([agents/report_agent.py](agents/report_agent.py)): Compiles the structured Markdown report with PubMed citations.
+7. **Medical Safety Verifier** ([agents/verifier_agent.py](agents/verifier_agent.py)): Cross-references report claims against retrieved abstracts and appends a **Medical Verification & Safety Seal**.
 
-1. **Prerequisites**: Make sure `uv` is installed (`pip install uv` or via standalone script).
-2. **Install Dependencies**:
+### LLM & Evaluation
+- **LLM Utility** ([agents/llm_utils.py](agents/llm_utils.py)): Uses `models/gemini-3-flash-preview` (with automatic fallback to `models/gemini-2.5-flash` and `models/gemini-3.1-flash-lite-preview`), `tenacity` retries, content-block normalization, and real token/cost tracking.
+- **Local Semantic Evaluation** ([evaluation/local_eval.py](evaluation/local_eval.py)): Computes `faithfulness`, `answer_relevancy`, `context_precision`, `context_recall`, and `ground_truth_relevancy` using embedding cosine similarity and Jaccard overlap, with a lexical fallback.
+
+### Frontend ([frontend/app.py](frontend/app.py))
+- **Streamlit Dashboard**: Dedicated Login/Register flows, New Research workspace with live phase polling, Plotly evaluation charts, token/cost observability, and a Personal Research History workspace with notes, deletion, and user-scoped diagnostics.
+
+---
+
+## 🚀 Running Locally with `uv`
+
+1. **Install dependencies**:
    ```bash
    uv sync
    ```
-3. **Environment Variables**:
-   It requires a Hugging Face API key to run embeddings and a Gemini API key for inferences.
-   ```bash
-   # Windows PowerShell
-   $env:HUGGINGFACEHUB_API_TOKEN="your_hf_access_token_here"
-   $env:GEMINI_API_KEY="your_gemini_key_here"
-   
-   # Linux/Mac
-   export HUGGINGFACEHUB_API_TOKEN="your_hf_access_token_here"
-   export GEMINI_API_KEY="your_gemini_key_here"
+2. **Configure environment variables** (in `.env` or shell):
+   ```powershell
+   # Required for Gemini LLM agents
+   $env:GEMINI_API_KEY="your_gemini_api_key"
+
+   # Optional overrides
+   $env:API_KEY="med-rag-dev-key-2026"
+   $env:JWT_SECRET="your-jwt-secret"
+   $env:BACKEND_URL="http://localhost:8000"
    ```
-   *Note: You can also just enter these directly in the Streamlit Sidebar UI!*
-   
-4. **Launch Application**:
-   Start the FastAPI backend and Streamlit frontend in two terminals:
+   *Note: Local `BAAI/bge-small-en-v1.5` embeddings run 100% free on CPU without requiring a Hugging Face token.*
+
+3. **Start Backend & Frontend** (in two terminals):
    ```bash
-   # Terminal 1: Backend API
+   # Terminal 1: FastAPI backend
    uv run uvicorn backend.server:app --host 0.0.0.0 --port 8000
 
-   # Terminal 2: Frontend UI
+   # Terminal 2: Streamlit frontend
    uv run streamlit run frontend/app.py
    ```
+   Open `http://localhost:8501` in your browser (API docs at `http://localhost:8000/docs`).
 
-## 🐳 How to Run using Docker
+---
 
-1. **Build the image**:
-   ```bash
-   docker build -t medical-assistant .
-   ```
-2. **Run the container**:
-   ```bash
-   docker run -p 8501:8501 -e HUGGINGFACEHUB_API_TOKEN=your_hf_token_here -e GEMINI_API_KEY=your_gemini_key_here medical-assistant
-   ```
-   Then visit `http://localhost:8501` in your browser.
+## 🧪 Running Tests & Benchmark Evaluation
+
+```bash
+# Run unit and integration tests
+uv run pytest -v
+
+# Run local RAG benchmark across 15 clinical queries
+uv run python evaluation/local_eval.py
+```
+
+---
+
+## 🐳 Docker & Render Deployment
+
+### Docker (Dual-Service Container)
+```bash
+docker build -t medical-assistant .
+docker run -p 8000:8000 -p 8501:8501 -e GEMINI_API_KEY=your_gemini_key medical-assistant
+```
+
+### Render ([render.yaml](render.yaml))
+Configured as two web services (`medical-research-backend` and `medical-research-frontend`) using `pip install -r requirements.txt`. Set `GEMINI_API_KEY` (and optionally `JWT_SECRET` / `API_KEY`) in the Render backend environment.
