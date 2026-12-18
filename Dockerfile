@@ -11,10 +11,10 @@ WORKDIR /app
 COPY . .
 
 # Sync the project dependencies using uv
-RUN uv sync
+RUN uv sync --no-dev || uv sync
 
-# Expose Streamlit's default port
-EXPOSE 8501
+# Expose Backend (8000) and Streamlit Frontend (8501)
+EXPOSE 8000 8501
 
-# Command to run the Streamlit app
-CMD ["uv", "run", "streamlit", "run", "frontend/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+# Launch FastAPI backend and Streamlit frontend together
+CMD ["sh", "-c", "uv run uvicorn backend.server:app --host 0.0.0.0 --port 8000 & uv run streamlit run frontend/app.py --server.port=8501 --server.address=0.0.0.0"]

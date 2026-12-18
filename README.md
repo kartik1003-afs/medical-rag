@@ -41,7 +41,12 @@ A multi-agent AI system that helps users explore biomedical research papers and 
    *Note: You can also just enter these directly in the Streamlit Sidebar UI!*
    
 4. **Launch Application**:
+   Start the FastAPI backend and Streamlit frontend in two terminals:
    ```bash
+   # Terminal 1: Backend API
+   uv run uvicorn backend.server:app --host 0.0.0.0 --port 8000
+
+   # Terminal 2: Frontend UI
    uv run streamlit run frontend/app.py
    ```
 
